@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explorer Wayland fixture</title>
+<style>
+  :root { color-scheme: light dark; font: 1rem system-ui, sans-serif; }
+  body { margin: 0; display: grid; min-height: 100dvh; grid-template-rows: 140px 1fr; }
+  main { padding: 1.5rem; }
+  canvas { width: 100%; height: 140px; }
+  input, button { font: inherit; padding: .5rem; }
+</style>
+<canvas id="animation" aria-label="Animated frame marker"></canvas>
+<main>
+  <h1>Explorer Wayland fixture</h1>
+  <p><label>Text and IME input <input autocomplete="off"></label></p>
+  <p><button id="click">Count presses</button> <output id="count">0</output></p>
+  <p><a href="#anchor">Jump to the bottom</a></p>
+  <div style="height: 110vh"></div>
+  <p id="anchor">End of scroll fixture.</p>
+</main>
+<script>
+  const canvas = document.querySelector("#animation");
+  const context = canvas.getContext("2d");
+  let frameNumber = 0;
+  function draw() {
+    const width = Math.ceil(canvas.clientWidth * devicePixelRatio);
+    const height = Math.ceil(canvas.clientHeight * devicePixelRatio);
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
+    }
+    context.fillStyle = "#183746";
+    context.fillRect(0, 0, width, height);
+    context.fillStyle = "#83e0d3";
+    context.fillRect(frameNumber % Math.max(1, width - 60), 0, 60, height);
+    ++frameNumber;
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+  document.querySelector("#click").addEventListener("click", () => {
+    const count = document.querySelector("#count");
+    count.value = Number(count.value) + 1;
+  });
+</script>

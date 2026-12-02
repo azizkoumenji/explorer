@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Explorer
+Comment=Browse and organize tabs in spaces
+Exec=explorer %U
+Icon=web-browser
+Terminal=false
+Type=Application
+Categories=GNOME;GTK;Network;
+StartupNotify=true

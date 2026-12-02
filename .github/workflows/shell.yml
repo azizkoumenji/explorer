@@ -1,0 +1,30 @@
+name: Shell checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  gtk-shell:
+    name: GTK shell
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends g++ meson ninja-build libgtk-4-dev libadwaita-1-dev libsqlite3-dev weston dbus-daemon
+      - name: Build and test
+        run: |
+          meson setup build --buildtype=release -Dwerror=true
+          meson compile -C build
+          meson test -C build --print-errorlogs
+      - name: Verify the Wayland layout and tab virtualization
+        run: dbus-run-session -- python3 scripts/benchmark.py --idle-seconds 1
