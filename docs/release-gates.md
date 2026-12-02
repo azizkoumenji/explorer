@@ -2,6 +2,8 @@
 
 The two Linux Wayland probes evaluate GTK-owned DMA-BUF import and a Chromium-owned subsurface within a GTK window. Measure the same local Chromium fixture for both. Verify whole-page rendering, resize, fractional scale, keyboard and pointer focus, IME input, overlay coverage, and buffer or surface teardown. Record the upstream files changed by each path. Select the rendering path after these checks.
 
+The first draft compiled both probes and their Chromium integration objects with the pinned toolchain. In a private GNOME Wayland session, the GTK host exposed the expected Wayland parent and viewport for both modes. The capture host imported and released a synthetic GBM DMA-BUF. The full Chromium link and rendered-page checks are still pending.
+
 ## Performance
 
 Use fixed hardware running GNOME Wayland at 60 Hz and fixed synthetic sessions. Record cold startup to a responsive address field and restored sidebar. Measure points during scrolling, switching, and input with a busy live page. Measure PSS across the browser and renderer process tree and CPU as a percentage of one core.

@@ -67,6 +67,8 @@ bash engine/run.sh native
 
 The capture path imports Chromium compositor buffers into a GTK texture. The native path places a Chromium-owned Wayland surface next to the GTK sidebar. The animated fixture exposes rendering, scaling, scrolling, mouse, focus and text input behavior. Runtime acceptance is pending for both candidates.
 
+To check the GTK part of either probe independently, run `python3 engine/check-gtk-bridge.py native` or `python3 engine/check-gtk-bridge.py capture` from a Wayland session. The capture check uses a real GPU buffer allocated through GBM.
+
 ## Contribute
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for development and review, and [SECURITY.md](SECURITY.md) for private reporting. Explorer code is GPL-3.0-or-later. Chromium and its dependencies retain their respective licenses.
