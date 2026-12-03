@@ -28,6 +28,8 @@ GtkWidget* label(const char* text, const char* css = nullptr);
 GtkWidget* popover(GtkWidget* child);
 GtkWidget* scroll_box(GtkWidget* child, int max_height = 420);
 void margins(GtkWidget* widget, int inset);
+void follow_system_appearance(GtkApplication* application);
+void keep_close_button(GtkWidget* title_bar);
 void attach_css(GdkDisplay* display);
 
 } // namespace explorer

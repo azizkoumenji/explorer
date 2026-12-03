@@ -36,6 +36,6 @@ The first GTK fixture run on a private GNOME session at 1440×900 and 60 Hz repo
 
 ## Privacy and updates
 
-- Verify sandbox and Site Isolation in the installed package. Confirm per-site permissions, cookies, certificate errors, local warnings, and profile data clearing behave correctly.
+- Verify Chromium's renderer sandbox and Site Isolation in the installed Flatpak. Confirm per-site permissions, cookies, certificate errors, local warnings, and profile data clearing behave correctly.
 - Capture clean-profile idle traffic. Disable ambient Google services and telemetry. Local suggestions stay on the device, and chosen search providers receive submitted terms.
 - Build and verify two adjacent Chromium security revisions. Release signed packages and a signed update feed, show the restart requirement, and publish corresponding source and third-party notices. Keep store-specific networking separate from engine updates.

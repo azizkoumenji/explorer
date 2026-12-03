@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "browser.hpp"
+#include "widgets.hpp"
 
 #include <charconv>
 #include <filesystem>
@@ -97,6 +98,9 @@ int main(int argc, char* argv[]) {
     auto flags = static_cast<GApplicationFlags>(G_APPLICATION_HANDLES_OPEN |
                                                 (isolated ? G_APPLICATION_NON_UNIQUE : 0));
     auto* app = GTK_APPLICATION(adw_application_new("io.github.azizkoumenji.Explorer", flags));
+    g_signal_connect(app, "startup", reinterpret_cast<GCallback>(+[](GtkApplication* app, gpointer) {
+        explorer::follow_system_appearance(app);
+    }), nullptr);
     g_signal_connect(app, "activate", reinterpret_cast<GCallback>(+[](GtkApplication* app, gpointer data) {
         auto& state = *static_cast<Application*>(data);
         try {

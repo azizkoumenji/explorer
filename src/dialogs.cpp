@@ -28,7 +28,9 @@ AdwDialog* dialog(const char* title, int width, int height, GtkWidget* content) 
     adw_dialog_set_content_width(result, width);
     adw_dialog_set_content_height(result, height);
     auto* view = ADW_TOOLBAR_VIEW(adw_toolbar_view_new());
-    adw_toolbar_view_add_top_bar(view, adw_header_bar_new());
+    auto* header = adw_header_bar_new();
+    keep_close_button(header);
+    adw_toolbar_view_add_top_bar(view, header);
     adw_toolbar_view_set_content(view, content);
     adw_dialog_set_child(result, GTK_WIDGET(view));
     return result;

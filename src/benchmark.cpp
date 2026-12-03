@@ -25,6 +25,18 @@ void timing(const char* event, std::int64_t elapsed) {
     std::fflush(stdout);
 }
 
+void verify_menu_width(GtkMenuButton* menu) {
+    auto* scroll = gtk_popover_get_child(gtk_menu_button_get_popover(menu));
+    auto* viewport = gtk_scrolled_window_get_child(GTK_SCROLLED_WINDOW(scroll));
+    auto* entries = gtk_viewport_get_child(GTK_VIEWPORT(viewport));
+    int menu_width = 0;
+    int entries_width = 0;
+    gtk_widget_measure(scroll, GTK_ORIENTATION_HORIZONTAL, -1, nullptr, &menu_width, nullptr, nullptr);
+    gtk_widget_measure(entries, GTK_ORIENTATION_HORIZONTAL, -1, nullptr, &entries_width, nullptr, nullptr);
+    g_assert_cmpint(entries_width, >, 0);
+    g_assert_cmpint(menu_width, >=, entries_width);
+}
+
 } // namespace
 
 void Browser::start_benchmark() {
@@ -69,6 +81,8 @@ void Browser::start_benchmark() {
         step.last_frame = frame_time;
         if (step.frame == 225) {
             self.switch_space(step.first_space);
+            verify_menu_width(self.main_menu_);
+            verify_menu_width(self.space_menu_);
             bool visible = self.model_.data().sidebar_visible;
             self.model_.set_sidebar_visible(false);
             self.apply_sidebar();

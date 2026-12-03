@@ -37,7 +37,7 @@ const char* icon_for(const Item& item) {
     if (item.kind == Kind::folder)
         return item.expanded ? "folder-open-symbolic" : "folder-symbolic";
     if (item.url.ends_with("/inbox"))
-        return "mail-inbox-symbolic";
+        return "mail-unread-symbolic";
     if (item.url.ends_with("/calendar"))
         return "x-office-calendar-symbolic";
     if (item.url.ends_with("/reading"))
@@ -62,6 +62,12 @@ GtkMenuButton* menu_button(const char* icon, const char* description) {
                                    description, -1);
     gtk_widget_add_css_class(menu, "flat");
     return GTK_MENU_BUTTON(menu);
+}
+
+GtkWidget* sidebar_menu(GtkWidget* entries) {
+    auto* scroll = scroll_box(entries);
+    gtk_scrolled_window_set_propagate_natural_width(GTK_SCROLLED_WINDOW(scroll), true);
+    return popover(scroll);
 }
 
 void activate_menu_row(GtkWidget* box, GtkMenuButton* menu, const std::string& name,
@@ -252,13 +258,15 @@ GtkWidget* Browser::build_sidebar() {
     margins(header, 6);
     gtk_widget_add_css_class(header, "explorer-title");
     gtk_window_handle_set_child(GTK_WINDOW_HANDLE(handle), header);
-    append(header, gtk_window_controls_new(GTK_PACK_START));
+    auto* start_controls = gtk_window_controls_new(GTK_PACK_START);
+    keep_close_button(start_controls);
+    append(header, start_controls);
     append(header, button("sidebar-show-symbolic", "Hide Sidebar (F9)", [this] { toggle_sidebar(); }));
     space_menu_ = menu_button("pan-down-symbolic", "Spaces");
     auto* space_caption = box(GTK_ORIENTATION_HORIZONTAL, 5);
     space_label_ = label("", "heading");
     gtk_label_set_ellipsize(GTK_LABEL(space_label_), PANGO_ELLIPSIZE_END);
-    gtk_label_set_max_width_chars(GTK_LABEL(space_label_), 12);
+    gtk_label_set_max_width_chars(GTK_LABEL(space_label_), 20);
     append(space_caption, space_label_);
     append(space_caption, gtk_image_new_from_icon_name("pan-down-symbolic"));
     gtk_menu_button_set_child(space_menu_, space_caption);
@@ -290,10 +298,12 @@ GtkWidget* Browser::build_sidebar() {
     activate_menu_row(commands, main_menu_, "Export Session", "", [this] { pick_session_file(false); });
     activate_menu_row(commands, main_menu_, "Import Session", "", [this] { pick_session_file(true); });
     activate_menu_row(commands, main_menu_, "Settings", "", [this] { settings(); });
-    gtk_menu_button_set_popover(main_menu_, popover(scroll_box(commands)));
+    gtk_menu_button_set_popover(main_menu_, sidebar_menu(commands));
     append(header, GTK_WIDGET(main_menu_));
     gtk_widget_set_direction(header, GTK_TEXT_DIR_LTR);
-    append(header, gtk_window_controls_new(GTK_PACK_END));
+    auto* end_controls = gtk_window_controls_new(GTK_PACK_END);
+    keep_close_button(end_controls);
+    append(header, end_controls);
     append(bar, handle);
 
     auto* toolbar = box(GTK_ORIENTATION_VERTICAL, 6);
@@ -359,7 +369,7 @@ GtkWidget* Browser::build_sidebar() {
         repaint();
         persist();
     }));
-    append(bulk_bar_, button("emblem-ok-symbolic", "Done Selecting", [this] { set_bulk(false); }));
+    append(bulk_bar_, button("object-select-symbolic", "Done Selecting", [this] { set_bulk(false); }));
     append(bar, bulk_bar_);
     gtk_widget_set_visible(bulk_bar_, false);
 
@@ -688,6 +698,8 @@ void Browser::update_pin_status() {
 void Browser::refresh_space_menu() {
     auto* spaces = box(GTK_ORIENTATION_VERTICAL, 2);
     gtk_label_set_text(GTK_LABEL(space_label_), model_.space().name.c_str());
+    auto tooltip = "Spaces · " + model_.space().name;
+    gtk_widget_set_tooltip_text(GTK_WIDGET(space_menu_), tooltip.c_str());
     for (const auto& [id, space] : model_.data().spaces) {
         auto profile = model_.data().profiles.at(space.profile).name;
         auto title = space.name;
@@ -703,7 +715,7 @@ void Browser::refresh_space_menu() {
         });
     });
     activate_menu_row(spaces, space_menu_, "Space Settings", "", [this] { settings(); });
-    gtk_menu_button_set_popover(space_menu_, popover(scroll_box(spaces)));
+    gtk_menu_button_set_popover(space_menu_, sidebar_menu(spaces));
 }
 
 void Browser::switch_space(Id id) {
@@ -1065,6 +1077,7 @@ void Browser::open_external(const std::string& given_url) {
     gtk_window_set_default_size(little, 680, 510);
     auto* layout = box(GTK_ORIENTATION_VERTICAL);
     auto* header = adw_header_bar_new();
+    keep_close_button(header);
     auto* title = adw_window_title_new(origin(url).c_str(), model_.data().profiles.at(profile).name.c_str());
     adw_header_bar_set_title_widget(ADW_HEADER_BAR(header), title);
     adw_header_bar_pack_start(ADW_HEADER_BAR(header), text_button("Open in Explorer", [=, this] {

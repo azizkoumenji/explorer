@@ -90,6 +90,18 @@ void draw_connectors(GtkDrawingArea* area, cairo_t* cr, int width, int height, g
     cairo_stroke(cr);
 }
 
+void update_color_scheme(AdwStyleManager* manager, GSettings* gnome_settings) {
+    auto scheme = ADW_COLOR_SCHEME_PREFER_LIGHT;
+    if (!adw_style_manager_get_system_supports_color_schemes(manager)) {
+        // A Distrobox launch can lose the settings portal while retaining GNOME's settings.
+        auto* color_scheme = g_settings_get_string(gnome_settings, "color-scheme");
+        if (g_strcmp0(color_scheme, "prefer-dark") == 0)
+            scheme = ADW_COLOR_SCHEME_FORCE_DARK;
+        g_free(color_scheme);
+    }
+    adw_style_manager_set_color_scheme(manager, scheme);
+}
+
 } // namespace
 
 GListModel* create_rows() {
@@ -114,7 +126,7 @@ GtkListItemFactory* row_factory(Browser& browser) {
         auto* view = new RowView{};
         view->browser = static_cast<Browser*>(data);
         view->list_item = item;
-        view->box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 3);
+        view->box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
         gtk_widget_add_css_class(view->box, "explorer-tab");
         view->connectors = gtk_drawing_area_new();
         gtk_drawing_area_set_draw_func(GTK_DRAWING_AREA(view->connectors),
@@ -124,7 +136,7 @@ GtkListItemFactory* row_factory(Browser& browser) {
         gtk_widget_set_hexpand(view->label, true);
         gtk_label_set_single_line_mode(GTK_LABEL(view->label), true);
         gtk_label_set_ellipsize(GTK_LABEL(view->label), PANGO_ELLIPSIZE_END);
-        gtk_label_set_max_width_chars(GTK_LABEL(view->label), 1);
+        gtk_label_set_max_width_chars(GTK_LABEL(view->label), 32);
         view->close = button("window-close-symbolic", "Close Tab", [view] {
             if (view->row.id)
                 view->browser->close_tab(view->row.id);
@@ -230,6 +242,50 @@ void margins(GtkWidget* widget, int inset) {
     gtk_widget_set_margin_end(widget, inset);
     gtk_widget_set_margin_top(widget, inset);
     gtk_widget_set_margin_bottom(widget, inset);
+}
+
+void follow_system_appearance(GtkApplication* application) {
+    auto* manager = adw_style_manager_get_default();
+    adw_style_manager_set_color_scheme(manager, ADW_COLOR_SCHEME_PREFER_LIGHT);
+
+    auto* source = g_settings_schema_source_get_default();
+    if (!source)
+        return;
+    auto* schema = g_settings_schema_source_lookup(source, "org.gnome.desktop.interface", true);
+    if (!schema)
+        return;
+    auto* settings = g_settings_schema_has_key(schema, "color-scheme")
+        ? g_settings_new_full(schema, nullptr, nullptr)
+        : nullptr;
+    g_settings_schema_unref(schema);
+    if (!settings)
+        return;
+
+    g_object_set_data_full(G_OBJECT(application), "explorer-appearance", settings, g_object_unref);
+    g_signal_connect_object(settings, "changed::color-scheme",
+        reinterpret_cast<GCallback>(+[](GSettings* settings, const char*, AdwStyleManager* manager) {
+            update_color_scheme(manager, settings);
+        }), manager, G_CONNECT_DEFAULT);
+    g_signal_connect_object(manager, "notify::system-supports-color-schemes",
+        reinterpret_cast<GCallback>(+[](AdwStyleManager* manager, GParamSpec*, GSettings* settings) {
+            update_color_scheme(manager, settings);
+        }), settings, G_CONNECT_DEFAULT);
+    update_color_scheme(manager, settings);
+}
+
+void keep_close_button(GtkWidget* title_bar) {
+    g_object_bind_property_full(gtk_widget_get_settings(title_bar), "gtk-decoration-layout",
+        title_bar, "decoration-layout", G_BINDING_SYNC_CREATE,
+        +[](GBinding*, const GValue* source, GValue* destination, gpointer) -> gboolean {
+            const char* layout = g_value_get_string(source);
+            auto* sides = g_strsplit(layout ? layout : "", ":", 2);
+            auto* start = g_strsplit(sides[0] ? sides[0] : "", ",", -1);
+            bool close_on_start = g_strv_contains(start, "close");
+            g_value_set_static_string(destination, close_on_start ? "close:" : ":close");
+            g_strfreev(start);
+            g_strfreev(sides);
+            return TRUE;
+        }, nullptr, nullptr, nullptr);
 }
 
 void attach_css(GdkDisplay* display) {
