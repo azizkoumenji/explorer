@@ -4,6 +4,8 @@ Explorer is an open-source browser project for GNOME on Linux. Its C++ shell use
 
 Flatpak is the release packaging target.
 
+See [project status](docs/project-status.md), the [roadmap](docs/roadmap.md), and the [benchmark suite](docs/benchmark-suite.md) for the current milestone and contributor handoff.
+
 The current draft runs the shell with synthetic pages. The pinned Chromium `content_shell` build is used by two separate Wayland experiments. Regular HTTP and HTTPS addresses can be stored and routed from the shell. Rendering those pages in Explorer is still pending.
 
 ## Build the shell
