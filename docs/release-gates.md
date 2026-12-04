@@ -140,7 +140,7 @@ The 165 Hz mixed-site trial held ten loaded tabs out of 10,000. Google Earth cha
 
 A longer local 4K60 VP9 fixture stopped at 118.33 seconds in Explorer and 118.69 seconds in standalone. An Explorer retry stopped at 118.28 seconds. Both used VA-API and had local media buffered beyond the stopping time. Chromium logged a GPU context loss reported by Skia and a decode error. Whole-GPU memory use was lower in the Explorer retry. The sustained local playback gate remains open alongside the graphics benchmark restarts. [GPU stability](https://github.com/azizkoumenji/explorer/issues/13)
 
-Exercise video, fullscreen and screen sharing again on the installed Flatpak.
+The installed developer Flatpak passed a native webpage click, cross-site frame script execution and clean shutdown on GNOME Platform 51. Three identified renderers had a nested PID namespace, `NoNewPrivs`, and two seccomp filters. The browser retained `--site-per-process`. A local 4K clip played for 2.12 seconds with 1 drop in 133 frames in the final smoke test. The desktop ScreenCast portal answered a version query from the installed app. Verify the installed decoder, sustained playback, fullscreen, and a complete screen-sharing session. [Installed Flatpak tracking](https://github.com/azizkoumenji/explorer/issues/8)
 
 ## Daily browsing
 
