@@ -12,7 +12,7 @@ The commands below use the live-preview and benchmark tools in the development c
 | [WebGL Aquarium](https://webglsamples.org/aquarium/aquarium.html?numFish=1000) | Fixed 1,000-fish WebGL scene and matched canvas size. Sample frame intervals after warm-up. |
 | [WebXPRT 5](https://www.principledtechnologies.com/benchmarkxprt/webxprt/) | Productivity workloads. Capture the aggregate score from the completed results page. |
 
-Score the normal one-page run first. For a release comparison, take three pairs and alternate browser order. Save the scores, median, range, versions, and environment. Collect diagnostic traces in separate runs. Report interrupted suites alongside completed scores. Full benchmark acceptance includes every row above.
+Score the normal one-page run first. For a release comparison, take three pairs and alternate browser order. Save the scores, median, range, versions, and environment. Collect diagnostic traces in separate runs. Report interrupted suites alongside completed scores. Treat scores from runs with a GPU restart as diagnostic. Full benchmark acceptance includes every row above.
 
 ```sh
 dbus-run-session -- env EXPLORER_ENGINE_VARIANT=release \
